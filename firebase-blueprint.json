@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User's personal and fitness information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "age": { "type": "integer" },
+        "weight": { "type": "number" },
+        "height": { "type": "number" },
+        "goal": { "type": "string", "enum": ["lose_weight", "gain_muscle", "maintain", "improve_fitness"] },
+        "activityLevel": { "type": "string", "enum": ["sedentary", "light", "moderate", "active", "very_active"] },
+        "dietaryPreference": { "type": "string", "enum": ["standard", "vegetarian", "vegan", "keto", "paleo"] }
+      },
+      "required": ["uid", "name", "age", "weight", "height", "goal", "activityLevel"]
+    },
+    "Workout": {
+      "title": "Workout",
+      "description": "A recorded workout session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "type": { "type": "string" },
+        "duration": { "type": "integer" },
+        "caloriesBurned": { "type": "number" },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "sets": { "type": "integer" },
+              "reps": { "type": "integer" },
+              "weight": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["id", "date", "type", "duration", "caloriesBurned"]
+    },
+    "Meal": {
+      "title": "Meal",
+      "description": "A recorded meal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "type": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "snack"] },
+        "name": { "type": "string" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" }
+      },
+      "required": ["id", "date", "type", "name", "calories"]
+    },
+    "WaterLog": {
+      "title": "Water Log",
+      "description": "A record of water intake",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "amount": { "type": "number" }
+      },
+      "required": ["id", "date", "amount"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "The user's profile document"
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": "Workout",
+      "description": "User's workout history"
+    },
+    "/users/{userId}/meals/{mealId}": {
+      "schema": "Meal",
+      "description": "User's meal history"
+    },
+    "/users/{userId}/water/{logId}": {
+      "schema": "WaterLog",
+      "description": "User's water intake history"
+    }
+  }
+}

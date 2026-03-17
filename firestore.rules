@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'uid', 'goal']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.uid == request.auth.uid &&
+             (data.points == null || data.points is number);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // User Profile
+    match /users/{userId} {
+      // Allow reading for leaderboard, but be careful with PII
+      // In a real app, we'd split public/private data
+      allow read: if isAuthenticated(); 
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+      
+      // Workouts
+      match /workouts/{workoutId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Meals
+      match /meals/{mealId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Water
+      match /water/{logId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "FitAI: Personal Fitness & Diet Coach",
+  "description": "A clean, minimal fitness and diet tracking app with an integrated AI coach for personalized workout and meal planning.",
+  "requestFramePermissions": ["camera"]
+}
